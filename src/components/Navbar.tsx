@@ -1,0 +1,225 @@
+"use client";
+
+import React, { useEffect, useState } from "react";
+import { BRAND } from "@/data/portfolio";
+import { assetUrl } from "@/lib/assets";
+import { SwapText } from "./SwapText";
+import { soundEngine } from "@/lib/sound";
+
+interface NavbarProps {
+  activeSection: string;
+  soundOn: boolean;
+  onToggleSound: () => void;
+  onReplayFilm: () => void;
+  onNavigate: (id: string) => void;
+}
+
+const NAV_ITEMS = [
+  { id: "work", label: "WORK", num: "04" },
+  { id: "services", label: "SERVICES", num: "06" },
+  { id: "about", label: "ABOUT", num: "07" },
+  { id: "contact", label: "CONTACT", num: "08" },
+];
+
+export function Navbar({
+  activeSection,
+  soundOn,
+  onToggleSound,
+  onReplayFilm,
+  onNavigate,
+}: NavbarProps) {
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  // Auto-hide navbar on scroll down, show on scroll up or top pointer hover
+  useEffect(() => {
+    let lastY = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      const html = document.documentElement;
+      html.classList.toggle("past-top", y > 120);
+      html.classList.toggle("past-bottom", y > 80);
+
+      if (y > 160 && y > lastY + 8 && !menuOpen) {
+        html.classList.add("nav-hidden");
+      } else if (y < lastY - 6 || y < 120) {
+        html.classList.remove("nav-hidden");
+      }
+      lastY = y;
+    };
+
+    const onPointerMove = (e: PointerEvent) => {
+      if (e.clientY < 110) {
+        document.documentElement.classList.remove("nav-hidden");
+      }
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("pointermove", onPointerMove, { passive: true });
+    onScroll();
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("pointermove", onPointerMove);
+    };
+  }, [menuOpen]);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("menu-open", menuOpen);
+  }, [menuOpen]);
+
+  const handleLinkClick = (e: React.MouseEvent, id: string) => {
+    e.preventDefault();
+    soundEngine.playTick(580, 0.03);
+    setMenuOpen(false);
+    onNavigate(id);
+  };
+
+  return (
+    <>
+      <header id="nav">
+        <a
+          href="#identity"
+          className="nav-mark shrink-0"
+          onClick={(e) => handleLinkClick(e, "identity")}
+          aria-label="Home"
+        >
+          <img
+            src={assetUrl("/images/logo.png")}
+            alt={BRAND.fullName}
+            width={562}
+            height={315}
+            className="h-[34px] md:h-[clamp(34px,3vw,48px)] w-auto block transition-transform duration-300 hover:scale-[1.03]"
+          />
+        </a>
+
+        <div className="nav-right">
+          <nav className="nav-links" aria-label="Main navigation">
+            {NAV_ITEMS.map((item) => (
+              <a
+                key={item.id}
+                href={`#${item.id}`}
+                className="nav-link swap-trigger"
+                aria-current={activeSection === item.id ? "true" : undefined}
+                onClick={(e) => handleLinkClick(e, item.id)}
+              >
+                <SwapText text={item.label} />
+              </a>
+            ))}
+          </nav>
+
+          <div className="nav-tools">
+            <button
+              type="button"
+              className="nav-tool-btn js-film js-film-nav"
+              onClick={() => {
+                soundEngine.playTick(680, 0.04);
+                onReplayFilm();
+              }}
+            >
+              <span aria-hidden="true">▶</span>
+              <span>FILM</span>
+            </button>
+
+            <button
+              type="button"
+              className="nav-tool-btn"
+              aria-pressed={soundOn}
+              onClick={onToggleSound}
+            >
+              <span className="hs-bars" aria-hidden="true">
+                <i />
+                <i />
+                <i />
+                <i />
+              </span>
+              <span>{soundOn ? "SOUND ON" : "SOUND OFF"}</span>
+            </button>
+
+            <button
+              type="button"
+              className="nav-menu-btn"
+              aria-expanded={menuOpen}
+              onClick={() => {
+                soundEngine.playTick(520, 0.03);
+                setMenuOpen((v) => !v);
+              }}
+            >
+              <span>{menuOpen ? "CLOSE" : "MENU"}</span>
+              <span className="relative inline-flex flex-col justify-center gap-[5px] w-4 h-3">
+                <span
+                  className={`block h-[1.5px] w-full bg-current transition-transform duration-300 ${
+                    menuOpen ? "translate-y-[3.2px] rotate-45" : ""
+                  }`}
+                />
+                <span
+                  className={`block h-[1.5px] w-full bg-current transition-transform duration-300 ${
+                    menuOpen ? "-translate-y-[3.2px] -rotate-45" : ""
+                  }`}
+                />
+              </span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Mobile Menu Drawer */}
+      <div
+        className={`fixed inset-0 z-[65] bg-[#0C0815] text-[#EDECF1] transition-all duration-700 md:hidden ${
+          menuOpen
+            ? "opacity-100 pointer-events-auto translate-y-0"
+            : "opacity-0 pointer-events-none -translate-y-6"
+        }`}
+        style={{
+          borderBottomLeftRadius: menuOpen ? "0px" : "24px",
+          borderBottomRightRadius: menuOpen ? "0px" : "24px",
+        }}
+      >
+        <div className="h-full flex flex-col justify-between px-4 pt-24 pb-20">
+          <div>
+            <div className="mono text-[#A4A2A9] mb-6">INDEX</div>
+            <div className="flex flex-col border-t border-white/15">
+              {NAV_ITEMS.map((item) => (
+                <a
+                  key={item.id}
+                  href={`#${item.id}`}
+                  onClick={(e) => handleLinkClick(e, item.id)}
+                  className="flex items-baseline justify-between py-4 border-b border-white/15 active:text-[#B4A1FB]"
+                >
+                  <span className="font-display font-black uppercase text-[11vw] leading-[0.88] tracking-[-0.04em]">
+                    {item.label}
+                  </span>
+                  <span className="mono text-[#A4A2A9]">{item.num}</span>
+                </a>
+              ))}
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  onReplayFilm();
+                }}
+                className="flex items-baseline justify-between py-4 border-b border-white/15 text-[#B4A1FB] text-left"
+              >
+                <span className="font-display font-black uppercase text-[8.5vw] leading-[0.9] tracking-[-0.03em]">
+                  WATCH THE FILM
+                </span>
+                <span className="mono">01</span>
+              </button>
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-3">
+            <a href={`mailto:${BRAND.email}`} className="mono text-[#EDECF1]">
+              {BRAND.email}
+            </a>
+            <div className="flex items-center gap-6 mono text-[#A4A2A9]">
+              {BRAND.socials.slice(0, 3).map((s) => (
+                <a key={s.key} href={s.href} target="_blank" rel="noreferrer">
+                  {s.key}
+                </a>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}
