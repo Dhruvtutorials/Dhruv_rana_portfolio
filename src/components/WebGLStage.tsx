@@ -4,6 +4,7 @@ import React, { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { BRAND, HERO_ORBIT_TOOLS } from "@/data/portfolio";
 import { assetUrl } from "@/lib/assets";
+import { soundEngine } from "@/lib/sound";
 
 interface WebGLStageProps {
   disciplineProgress: number;
@@ -458,6 +459,7 @@ export function WebGLStage({
   useEffect(() => {
     if (glitchTrigger > 0) {
       glitchEndRef.current = performance.now() + 160;
+      soundEngine.ui("glitch", 0.5);
     }
   }, [glitchTrigger]);
 
@@ -959,6 +961,7 @@ export function WebGLStage({
 
       if (hoveredIdx >= 0 && cardEntries[hoveredIdx]) {
         cardEntries[hoveredIdx].spinTarget += Math.PI * 2;
+        soundEngine.ui("click", Math.max(0, Math.min(1, pointerVec.x * 0.5 + 0.5)));
       }
     };
 

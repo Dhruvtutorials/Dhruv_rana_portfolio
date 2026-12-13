@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { BRAND, MANIFESTO_TOOLS } from "@/data/portfolio";
+import { soundEngine } from "@/lib/sound";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -150,13 +151,26 @@ export function ManifestoSection() {
     const el = sectionRef.current;
     if (!el) return;
 
+    let prevTl = -1;
     const st = ScrollTrigger.create({
       trigger: el,
       start: "top 55%",
       end: "bottom bottom",
       scrub: true,
       onUpdate: (self) => {
-        setTlTime(mapScrollToTimeline(self.progress));
+        const nextTl = mapScrollToTimeline(self.progress);
+        if (prevTl >= 0 && nextTl > prevTl && nextTl - prevTl < 1.2) {
+          if (CLICK_TIMES.some((ct) => prevTl < ct && nextTl >= ct)) {
+            soundEngine.ui("click", 0.6);
+          } else if (
+            nextTl - prevTl < 0.25 &&
+            ((nextTl >= 13.8 && nextTl <= 16.2) || (nextTl >= 21.1 && nextTl <= 22.35))
+          ) {
+            soundEngine.ui("key", 0.5);
+          }
+        }
+        prevTl = nextTl;
+        setTlTime(nextTl);
       },
     });
 

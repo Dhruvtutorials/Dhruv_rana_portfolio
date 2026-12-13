@@ -29,6 +29,27 @@ export function HeroIdentity({
 }: HeroIdentityProps) {
   const [focusIdx, setFocusIdx] = useState(0);
   const lastGlitchRef = useRef(0);
+  const crossedHalfRef = useRef(false);
+  const filledCountRef = useRef(0);
+
+  // Discipline transition sound arpeggio + per-tag tick chimes
+  useEffect(() => {
+    const overHalf = disciplineProgress > 0.5;
+    if (overHalf !== crossedHalfRef.current) {
+      crossedHalfRef.current = overHalf;
+      soundEngine.run(6, { rise: overHalf, gap: overHalf ? 0.055 : 0.045 });
+    }
+    const nextFilled = DISCIPLINE_TAGS.filter((_, idx) => disciplineProgress >= 0.72 + idx * 0.05).length;
+    if (nextFilled > filledCountRef.current) {
+      for (let i = filledCountRef.current; i < nextFilled; i++) {
+        window.setTimeout(
+          () => soundEngine.ui("tick", 0.85, Math.pow(2, (i * 3) / 12), true),
+          (i - filledCountRef.current) * 70
+        );
+      }
+    }
+    filledCountRef.current = nextFilled;
+  }, [disciplineProgress]);
 
   // Cycle TrueFocus bracketed label
   useEffect(() => {

@@ -96,6 +96,7 @@ export function ContactFooter({ onBackToTop }: ContactFooterProps) {
     let settledFrames = 0;
     let physicsRaf = 0;
     let scrollProgress = 0;
+    let hasScattered = false;
 
     // 0xAABBGGRR little-endian colors for Uint32Array
     const COLOR_WHITE = 0xffffffff;
@@ -195,6 +196,7 @@ export function ContactFooter({ onBackToTop }: ContactFooterProps) {
       buf32.fill(0);
       const restSize = Math.max(1, hPitch - 1);
       let anyMoving = false;
+      let fastCount = 0;
 
       for (let i = 0; i < count; i++) {
         if (pointerActive) {
@@ -220,6 +222,7 @@ export function ContactFooter({ onBackToTop }: ContactFooterProps) {
           Math.abs(xArr[i] - homeX[i]) + Math.abs(yArr[i] - homeY[i]);
 
         if (speed > 0.05 || disp > 0.3) anyMoving = true;
+        if (speed > 1.2) fastCount += 1;
 
         if (speed > 1.2) {
           drawDot(xArr[i], yArr[i], hPitch, COLOR_WHITE);
@@ -230,9 +233,23 @@ export function ContactFooter({ onBackToTop }: ContactFooterProps) {
 
       ctx.putImageData(imgData, 0, 0);
 
+      if (fastCount > 10) {
+        const ptrSpeed = Math.hypot(velX, velY);
+        soundEngine.ui(
+          "scatter",
+          Math.max(0, Math.min(1, pointerX / Math.max(1, canvasW))),
+          Math.min(2, 1 + ptrSpeed / 30)
+        );
+        hasScattered = true;
+      }
+
       if (!pointerActive && !anyMoving) {
         settledFrames += 1;
         if (settledFrames > 10) {
+          if (hasScattered) {
+            soundEngine.ui("settle", Math.max(0, Math.min(1, (pointerX - padX) / Math.max(1, canvasW))));
+            hasScattered = false;
+          }
           physicsRaf = 0;
           drawStatic();
           return;

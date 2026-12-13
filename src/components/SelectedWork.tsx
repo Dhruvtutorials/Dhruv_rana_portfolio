@@ -184,6 +184,9 @@ function ProjectCarousel3D({
       const normAngle = ((angleRef.current % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
       const nearestIdx = Math.round(normAngle / step) % total;
       if (nearestIdx !== lastReportedIdx) {
+        if (lastReportedIdx >= 0 && Math.abs(velRef.current) > 0.35) {
+          soundEngine.ui("tick", 0.5, 0.85 + Math.min(0.8, Math.abs(velRef.current) / 3));
+        }
         lastReportedIdx = nearestIdx;
         setCenteredIdx(nearestIdx);
       }

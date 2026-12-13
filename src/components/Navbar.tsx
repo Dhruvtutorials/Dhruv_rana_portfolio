@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import gsap from "gsap";
 import { BRAND } from "@/data/portfolio";
 import { assetUrl } from "@/lib/assets";
 import { SwapText } from "./SwapText";
@@ -29,6 +30,9 @@ export function Navbar({
   onNavigate,
 }: NavbarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const menuBgRef = useRef<HTMLDivElement>(null);
+  const menuTlRef = useRef<gsap.core.Timeline | null>(null);
 
   // Auto-hide navbar on scroll down, show on scroll up or top pointer hover
   useEffect(() => {
@@ -64,6 +68,53 @@ export function Navbar({
 
   useEffect(() => {
     document.documentElement.classList.toggle("menu-open", menuOpen);
+
+    const menuEl = menuRef.current;
+    const bgEl = menuBgRef.current;
+    if (!menuEl || !bgEl) return;
+
+    if (!menuTlRef.current) {
+      const links = menuEl.querySelectorAll(".menu-links li");
+      const meta = menuEl.querySelectorAll(".menu-label, .menu-foot");
+      menuTlRef.current = gsap
+        .timeline({ paused: true, defaults: { force3D: true } })
+        .fromTo(bgEl, { yPercent: -101 }, { yPercent: 0, duration: 0.8, ease: "power3.out" }, 0)
+        .fromTo(
+          links,
+          { clipPath: "ellipse(30% 0% at 20% 0%)", y: 20 },
+          {
+            clipPath: "ellipse(150% 130% at 20% 0%)",
+            y: 0,
+            duration: 0.6,
+            ease: "back.out(1.2)",
+            stagger: 0.08,
+          },
+          0.35
+        )
+        .fromTo(meta, { opacity: 0 }, { opacity: 1, duration: 0.45, ease: "power1.out" }, 0.45);
+    }
+
+    const tl = menuTlRef.current;
+    if (menuOpen) {
+      menuEl.hidden = false;
+      tl.eventCallback("onReverseComplete", null);
+      tl.timeScale(1).play();
+    } else if (tl.progress() > 0) {
+      tl.eventCallback("onReverseComplete", () => {
+        menuEl.hidden = true;
+      });
+      tl.timeScale(1.5).reverse();
+    } else {
+      menuEl.hidden = true;
+    }
+  }, [menuOpen]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && menuOpen) setMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
   }, [menuOpen]);
 
   const handleLinkClick = (e: React.MouseEvent, id: string) => {
@@ -161,52 +212,54 @@ export function Navbar({
         </div>
       </header>
 
-      {/* Mobile Menu Drawer */}
+      {/* Mobile Menu Drawer (diegogomes.nl ellipse clip-path stagger) */}
       <div
-        className={`fixed inset-0 z-[65] bg-[#0C0815] text-[#EDECF1] transition-all duration-700 md:hidden ${
-          menuOpen
-            ? "opacity-100 pointer-events-auto translate-y-0"
-            : "opacity-0 pointer-events-none -translate-y-6"
-        }`}
-        style={{
-          borderBottomLeftRadius: menuOpen ? "0px" : "24px",
-          borderBottomRightRadius: menuOpen ? "0px" : "24px",
-        }}
+        ref={menuRef}
+        hidden
+        className="fixed inset-0 z-[65] text-[#EDECF1] md:hidden overflow-hidden"
       >
-        <div className="h-full flex flex-col justify-between px-4 pt-24 pb-20">
+        <div
+          ref={menuBgRef}
+          className="menu-bg absolute inset-0 bg-[#0C0815]"
+          aria-hidden="true"
+        />
+        <div className="relative z-10 h-full flex flex-col justify-between px-4 pt-24 pb-20">
           <div>
-            <div className="mono text-[#A4A2A9] mb-6">INDEX</div>
-            <div className="flex flex-col border-t border-white/15">
+            <div className="menu-label mono text-[#A4A2A9] mb-6">INDEX</div>
+            <ul className="menu-links list-none m-0 p-0 flex flex-col border-t border-white/15">
               {NAV_ITEMS.map((item) => (
-                <a
-                  key={item.id}
-                  href={`#${item.id}`}
-                  onClick={(e) => handleLinkClick(e, item.id)}
-                  className="flex items-baseline justify-between py-4 border-b border-white/15 active:text-[#B4A1FB]"
-                >
-                  <span className="font-display font-black uppercase text-[11vw] leading-[0.88] tracking-[-0.04em]">
-                    {item.label}
-                  </span>
-                  <span className="mono text-[#A4A2A9]">{item.num}</span>
-                </a>
+                <li key={item.id}>
+                  <a
+                    href={`#${item.id}`}
+                    onClick={(e) => handleLinkClick(e, item.id)}
+                    className="flex items-baseline justify-between py-4 border-b border-white/15 active:text-[#B4A1FB]"
+                  >
+                    <span className="font-display font-black uppercase text-[11vw] leading-[0.88] tracking-[-0.04em]">
+                      {item.label}
+                    </span>
+                    <span className="mono text-[#A4A2A9]">{item.num}</span>
+                  </a>
+                </li>
               ))}
-              <button
-                type="button"
-                onClick={() => {
-                  setMenuOpen(false);
-                  onReplayFilm();
-                }}
-                className="flex items-baseline justify-between py-4 border-b border-white/15 text-[#B4A1FB] text-left"
-              >
-                <span className="font-display font-black uppercase text-[8.5vw] leading-[0.9] tracking-[-0.03em]">
-                  WATCH THE FILM
-                </span>
-                <span className="mono">01</span>
-              </button>
-            </div>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    onReplayFilm();
+                  }}
+                  className="w-full flex items-baseline justify-between py-4 border-b border-white/15 text-[#B4A1FB] text-left"
+                >
+                  <span className="font-display font-black uppercase text-[8.5vw] leading-[0.9] tracking-[-0.03em]">
+                    WATCH THE FILM
+                  </span>
+                  <span className="mono">01</span>
+                </button>
+              </li>
+            </ul>
           </div>
 
-          <div className="flex flex-col gap-3">
+          <div className="menu-foot flex flex-col gap-3">
             <a href={`mailto:${BRAND.email}`} className="mono text-[#EDECF1]">
               {BRAND.email}
             </a>

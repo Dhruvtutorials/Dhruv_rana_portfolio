@@ -10,11 +10,12 @@ gsap.registerPlugin(ScrollTrigger);
 
 export function ServicesSection() {
   const sectionRef = useRef<HTMLElement>(null);
+  const trailRef = useRef<HTMLDivElement>(null);
+  const lastTrailRef = useRef({ x: -999, y: -999, pitch: 0 });
   const [hoveredRow, setHoveredRow] = useState<{
     idx: number;
     dir: "top" | "bottom";
   } | null>(null);
-  const [previewPos, setPreviewPos] = useState({ x: 0, y: 0 });
   const [hoveredTool, setHoveredTool] = useState<string | null>(null);
 
   // Per-character staggered clip reveal on "WHAT I DO."
@@ -36,15 +37,82 @@ export function ServicesSection() {
     return () => ctx.revert();
   }, []);
 
+  const spawnTrailCard = (idx: number, x: number, y: number, vx: number, vy: number) => {
+    const host = trailRef.current;
+    if (!host || window.innerWidth <= 760) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const svc = SERVICES[idx] ?? SERVICES[0];
+    const pitch = 0.85 + ((lastTrailRef.current.pitch % 5) * 0.08);
+    lastTrailRef.current.pitch += 1;
+    soundEngine.ui("drop", x / Math.max(1, window.innerWidth), pitch);
+
+    const card = document.createElement("div");
+    card.className = "svc-trail-i";
+    const img = document.createElement("img");
+    img.src = svc.previewImage;
+    img.alt = "";
+    card.appendChild(img);
+    host.appendChild(card);
+
+    const rot = (Math.random() - 0.5) * 16;
+    const dx = Math.max(-40, Math.min(40, vx * 0.45));
+    const dy = Math.max(-30, Math.min(30, vy * 0.45));
+    const startX = x - 85;
+    const startY = y - 105;
+
+    gsap
+      .timeline({ onComplete: () => card.remove() })
+      .fromTo(
+        card,
+        {
+          x: startX,
+          y: startY,
+          scale: 0.72,
+          rotation: rot - 6,
+          opacity: 0,
+        },
+        {
+          x: startX + dx * 0.4,
+          y: startY + dy * 0.4,
+          scale: 1,
+          rotation: rot,
+          opacity: 1,
+          duration: 0.28,
+          ease: "back.out(1.8)",
+        }
+      )
+      .to(
+        card,
+        {
+          x: startX + dx,
+          y: startY + dy + 22,
+          scale: 0.88,
+          opacity: 0,
+          duration: 0.52,
+          ease: "power2.in",
+        },
+        "+=0.14"
+      );
+  };
+
   const handleRowEnter = (idx: number, e: React.PointerEvent<HTMLAnchorElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
     const dir = e.clientY - rect.top < rect.height / 2 ? "top" : "bottom";
     setHoveredRow({ idx, dir });
-    soundEngine.playTick(480 + idx * 45, 0.025);
+    lastTrailRef.current.x = e.clientX;
+    lastTrailRef.current.y = e.clientY;
+    spawnTrailCard(idx, e.clientX, e.clientY, 0, -10);
   };
 
-  const handleRowMove = (e: React.PointerEvent<HTMLAnchorElement>) => {
-    setPreviewPos({ x: e.clientX, y: e.clientY });
+  const handleRowMove = (idx: number, e: React.PointerEvent<HTMLAnchorElement>) => {
+    const dx = e.clientX - lastTrailRef.current.x;
+    const dy = e.clientY - lastTrailRef.current.y;
+    if (dx * dx + dy * dy >= 68 * 68) {
+      lastTrailRef.current.x = e.clientX;
+      lastTrailRef.current.y = e.clientY;
+      spawnTrailCard(idx, e.clientX, e.clientY, dx, dy);
+    }
   };
 
   const titleWords = ["WHAT", "I DO."];
@@ -101,7 +169,7 @@ export function ServicesSection() {
               href={svc.href}
               data-dir={dir}
               onPointerEnter={(e) => handleRowEnter(idx, e)}
-              onPointerMove={handleRowMove}
+              onPointerMove={(e) => handleRowMove(idx, e)}
               onPointerLeave={() => setHoveredRow(null)}
               onClick={(e) => {
                 e.preventDefault();
@@ -141,22 +209,8 @@ export function ServicesSection() {
         })}
       </div>
 
-      {/* Floating Cursor-Tracking Preview Image (desktop) */}
-      {hoveredRow !== null && (
-        <div
-          className="hidden md:block fixed pointer-events-none z-40 w-[230px] aspect-[4/3] border border-[#EDECF1]/35 overflow-hidden shadow-2xl transition-opacity duration-200"
-          style={{
-            left: previewPos.x + 24,
-            top: previewPos.y - 90,
-          }}
-        >
-          <img
-            src={SERVICES[hoveredRow.idx].previewImage}
-            alt=""
-            className="w-full h-full object-cover"
-          />
-        </div>
-      )}
+      {/* Spawning Cursor-Trail Image Container (desktop) */}
+      <div ref={trailRef} className="svc-trail hidden md:block" aria-hidden="true" />
 
       {/* 08 Tools / Stack Ticker */}
       <div className="ll mt-24 md:mt-32">

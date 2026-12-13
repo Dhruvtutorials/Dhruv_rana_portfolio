@@ -24,6 +24,8 @@ gsap.registerPlugin(ScrollTrigger);
 export default function HomePage() {
   const lenisRef = useRef<Lenis | null>(null);
   const identityRef = useRef<HTMLElement | null>(null);
+  const stairsRef = useRef<HTMLDivElement | null>(null);
+  const jumpingRef = useRef(false);
 
   const [introVisible, setIntroVisible] = useState(true);
   const [introProgress, setIntroProgress] = useState(0);
@@ -38,7 +40,32 @@ export default function HomePage() {
   const [activeProject, setActiveProject] = useState<ProjectItem | null>(null);
   const [glitchCount, setGlitchCount] = useState(0);
 
-  // Initialize Lenis smooth scroll + GSAP ScrollTrigger sync
+  // Sync React sound state + restore preference + global M mute hotkey
+  useEffect(() => {
+    const unsub = soundEngine.subscribe(setSoundOn);
+    soundEngine.restore();
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.key !== "m" && e.key !== "M") || e.metaKey || e.ctrlKey || e.altKey) return;
+      const t = e.target as HTMLElement | null;
+      if (t && (t.isContentEditable || /^(input|textarea|select)$/i.test(t.tagName))) return;
+      soundEngine.toggle();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      unsub();
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, []);
+
+  // Notify SoundEngine on chapter transitions for harmonic chord crossfade
+  useEffect(() => {
+    if (!introVisible) {
+      soundEngine.chapter(activeChapterIndex + 1);
+    }
+  }, [activeChapterIndex, introVisible]);
+
+  // Initialize Lenis smooth scroll + GSAP ScrollTrigger sync + scroll wind audio
   useEffect(() => {
     const lenis = new Lenis({
       lerp: 0.085,
@@ -51,6 +78,8 @@ export default function HomePage() {
 
     const raf = (time: number) => {
       lenis.raf(time * 1000);
+      const vel = (lenis as unknown as { velocity?: number }).velocity ?? 0;
+      soundEngine.scroll(Math.abs(vel) * 60);
     };
     gsap.ticker.add(raf);
     gsap.ticker.lagSmoothing(0);
@@ -131,21 +160,61 @@ export default function HomePage() {
   }, []);
 
   const handleToggleSound = useCallback(() => {
-    setSoundOn((prev) => {
-      const next = !prev;
-      soundEngine.setEnabled(next);
-      return next;
-    });
+    soundEngine.toggle();
   }, []);
 
   const handleNavigate = useCallback((id: string) => {
     const target = document.getElementById(id);
     if (!target) return;
-    if (lenisRef.current) {
-      lenisRef.current.scrollTo(target, { duration: 1.25 });
-    } else {
-      target.scrollIntoView({ behavior: "smooth" });
+
+    const targetY = target.getBoundingClientRect().top + window.scrollY;
+    const isLongJump = Math.abs(targetY - window.scrollY) > window.innerHeight * 2.2;
+    const stairsEl = stairsRef.current;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (!isLongJump || !stairsEl || reduced) {
+      if (lenisRef.current) {
+        lenisRef.current.scrollTo(target, { duration: 1.5, easing: (x) => 1 - Math.pow(1 - x, 4) });
+      } else {
+        target.scrollIntoView({ behavior: "smooth" });
+      }
+      return;
     }
+
+    if (jumpingRef.current) return;
+    jumpingRef.current = true;
+    const bars = Array.from(stairsEl.children) as HTMLElement[];
+    stairsEl.style.visibility = "visible";
+
+    gsap
+      .timeline({
+        onComplete: () => {
+          stairsEl.style.visibility = "hidden";
+          jumpingRef.current = false;
+        },
+      })
+      .fromTo(
+        bars,
+        { scaleY: 0, transformOrigin: "50% 100%" },
+        { scaleY: 1, duration: 0.42, ease: "power3.in", stagger: 0.03 }
+      )
+      .add(() => {
+        if (lenisRef.current) {
+          lenisRef.current.scrollTo(targetY, { immediate: true, force: true });
+        } else {
+          window.scrollTo(0, targetY);
+        }
+        ScrollTrigger.update();
+        document.documentElement.classList.remove("nav-hidden");
+      })
+      .to({}, { duration: 0.12 })
+      .to(bars, {
+        scaleY: 0,
+        transformOrigin: "50% 0%",
+        duration: 0.6,
+        ease: "expo.out",
+        stagger: 0.03,
+      });
   }, []);
 
   const handleCloseProject = useCallback(() => {
@@ -246,6 +315,13 @@ export default function HomePage() {
         onClose={handleCloseProject}
         onSelectProject={(p) => setActiveProject(p)}
       />
+
+      {/* 10-column Stair Wipe Overlay for long section jumps */}
+      <div ref={stairsRef} className="jump-stairs" aria-hidden="true">
+        {Array.from({ length: 10 }, (_, idx) => (
+          <i key={idx} />
+        ))}
+      </div>
     </main>
   );
 }

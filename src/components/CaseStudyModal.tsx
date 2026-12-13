@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import gsap from "gsap";
 import { motion, AnimatePresence } from "framer-motion";
 import { ALL_WORK_PROJECTS, ProjectItem, BRAND } from "@/data/portfolio";
 import { soundEngine } from "@/lib/sound";
@@ -21,15 +22,22 @@ export function CaseStudyModal({
   onSelectProject,
 }: CaseStudyModalProps) {
   const [holding, setHolding] = useState(false);
+  const stairsRef = useRef<HTMLDivElement>(null);
+  const viewRef = useRef<HTMLDivElement>(null);
+  const advancingRef = useRef(false);
 
   useEffect(() => {
     if (!project) return;
+    soundEngine.ui("open", 0.5);
     const prevTitle = document.title;
     document.title = `${project.title} · ${BRAND.fullName}`;
     window.history.replaceState(null, "", `#${project.id}`);
 
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") {
+        soundEngine.ui("close", 0.5);
+        onClose();
+      }
     };
     window.addEventListener("keydown", onKey);
     document.body.style.overflow = "hidden";
@@ -47,9 +55,56 @@ export function CaseStudyModal({
   const nextProject =
     ALL_WORK_PROJECTS[(idx + 1) % ALL_WORK_PROJECTS.length];
 
+  const handleClose = () => {
+    soundEngine.ui("close", 0.5);
+    onClose();
+  };
+
+  const handleNext = () => {
+    if (advancingRef.current) return;
+    soundEngine.ui("next");
+    const stairsEl = stairsRef.current;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!stairsEl || reduced) {
+      onSelectProject(nextProject);
+      if (viewRef.current) viewRef.current.scrollTop = 0;
+      return;
+    }
+
+    advancingRef.current = true;
+    const bars = Array.from(stairsEl.children) as HTMLElement[];
+    stairsEl.style.visibility = "visible";
+
+    gsap
+      .timeline({
+        onComplete: () => {
+          stairsEl.style.visibility = "hidden";
+          advancingRef.current = false;
+        },
+      })
+      .fromTo(
+        bars,
+        { scaleY: 0, transformOrigin: "50% 100%" },
+        { scaleY: 1, duration: 0.36, ease: "power3.in", stagger: 0.025 }
+      )
+      .add(() => {
+        onSelectProject(nextProject);
+        if (viewRef.current) viewRef.current.scrollTop = 0;
+      })
+      .to({}, { duration: 0.08 })
+      .to(bars, {
+        scaleY: 0,
+        transformOrigin: "50% 0%",
+        duration: 0.52,
+        ease: "expo.out",
+        stagger: 0.025,
+      });
+  };
+
   return (
     <AnimatePresence>
       <motion.div
+        ref={viewRef}
         key={project.id}
         initial={{ opacity: 0, y: 28 }}
         animate={{ opacity: 1, y: 0 }}
@@ -68,10 +123,7 @@ export function CaseStudyModal({
 
           <button
             type="button"
-            onClick={() => {
-              soundEngine.playTick(480, 0.04);
-              onClose();
-            }}
+            onClick={handleClose}
             className="pointer-events-auto mx-auto md:mx-0 px-5 py-2 rounded-full bg-[#EDECF1] text-[#0B0911] font-mono text-[11px] font-medium uppercase tracking-[0.12em] hover:bg-[#B4A1FB] transition-colors"
           >
             CLOSE ESC
@@ -106,10 +158,19 @@ export function CaseStudyModal({
         <div
           className="relative h-[88vh] md:h-[100vh] w-full flex flex-col justify-end px-[var(--m)] pb-14 pt-28 border-b border-[var(--line)] overflow-hidden"
           style={{ backgroundColor: project.tint }}
-          data-cursor-label="HOLD"
-          onPointerDown={() => setHolding(true)}
-          onPointerUp={() => setHolding(false)}
-          onPointerLeave={() => setHolding(false)}
+          data-cursor-label={holding ? "RELEASE" : "HOLD"}
+          onPointerDown={() => {
+            setHolding(true);
+            soundEngine.ui("open", 0.5, 0.7);
+          }}
+          onPointerUp={() => {
+            if (holding) soundEngine.ui("close", 0.5, 0.9);
+            setHolding(false);
+          }}
+          onPointerLeave={() => {
+            if (holding) soundEngine.ui("close", 0.5, 0.9);
+            setHolding(false);
+          }}
         >
           <div
             className="absolute inset-0 transition-transform duration-700"
@@ -241,10 +302,7 @@ export function CaseStudyModal({
         {/* Next Project Footer */}
         <button
           type="button"
-          onClick={() => {
-            soundEngine.playTick(600, 0.04);
-            onSelectProject(nextProject);
-          }}
+          onClick={handleNext}
           className="w-full text-left px-[var(--m)] py-20 border-t border-[var(--line)] bg-[#140C23]/40 hover:bg-[#EDECF1] hover:text-[#0B0911] transition-colors group"
         >
           <div className="mono text-[#A4A2A9] group-hover:text-[#0B0911]/70 mb-4">
@@ -257,6 +315,13 @@ export function CaseStudyModal({
             </span>
           </div>
         </button>
+
+        {/* 10-column Stair Wipe Overlay for Next Project transition */}
+        <div ref={stairsRef} className="cv-stairs" aria-hidden="true">
+          {Array.from({ length: 10 }, (_, idx) => (
+            <i key={idx} />
+          ))}
+        </div>
       </motion.div>
     </AnimatePresence>
   );

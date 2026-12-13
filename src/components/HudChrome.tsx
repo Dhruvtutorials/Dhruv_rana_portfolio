@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { BRAND, CHAPTERS } from "@/data/portfolio";
+import { soundEngine } from "@/lib/sound";
 
 interface HudChromeProps {
   activeChapterIndex: number;
@@ -85,6 +86,8 @@ export function HudChrome({
     let curX = targetX;
     let curY = targetY;
     let rafId = 0;
+    let lastBoxHost: HTMLElement | null = null;
+    let lastStageActive = false;
 
     const onMove = (e: PointerEvent) => {
       targetX = e.clientX;
@@ -111,6 +114,10 @@ export function HudChrome({
       ) {
         const rect = boxHost.getBoundingClientRect();
         if (rect.width > 4 && rect.height > 4 && rect.width < window.innerWidth * 0.96) {
+          if (boxHost !== lastBoxHost) {
+            lastBoxHost = boxHost;
+            soundEngine.ui("hover", e.clientX / Math.max(1, window.innerWidth));
+          }
           setSelRect({
             left: Math.round(rect.left),
             top: Math.round(rect.top),
@@ -118,9 +125,11 @@ export function HudChrome({
             height: Math.round(rect.height),
           });
         } else {
+          lastBoxHost = null;
           setSelRect((prev) => (prev ? null : prev));
         }
       } else {
+        lastBoxHost = null;
         setSelRect((prev) => (prev ? null : prev));
       }
     };
@@ -129,6 +138,11 @@ export function HudChrome({
       const detail = (
         e as CustomEvent<{ left: number; top: number; width: number; height: number } | null>
       ).detail;
+      const isNowActive = !!detail;
+      if (isNowActive && !lastStageActive && !lastBoxHost) {
+        soundEngine.ui("hover", targetX / Math.max(1, window.innerWidth));
+      }
+      lastStageActive = isNowActive;
       setStageBox(detail);
     };
 
@@ -153,7 +167,13 @@ export function HudChrome({
       setCursorLabel((prev) => (prev ? "" : prev));
     };
 
-    const onDown = () => setPointerDown(true);
+    const onDown = (e: PointerEvent) => {
+      setPointerDown(true);
+      const t = e.target as HTMLElement | null;
+      if (t?.closest("a, button, [role='button'], [data-cursor-label], [data-cursor-box]")) {
+        soundEngine.ui("click", e.clientX / Math.max(1, window.innerWidth));
+      }
+    };
     const onUp = () => setPointerDown(false);
 
     window.addEventListener("pointermove", onMove, { passive: true });

@@ -58,7 +58,7 @@ export function CinematicIntro({
       if (bIdx !== lastBeat) {
         lastBeat = bIdx;
         setBeatIndex(bIdx);
-        soundEngine.playChapterCut();
+        soundEngine.ui("tick", 0.5, 0.9 + bIdx * 0.06, true);
       }
       onProgress(p, Math.min(CHAPTERS.length - 1, bIdx));
 
@@ -77,35 +77,86 @@ export function CinematicIntro({
   const triggerReveal = () => {
     if (exiting) return;
     setExiting(true);
-    soundEngine.playTick(740, 0.06);
+    soundEngine.ui("open", 0.5, 0.9);
+
+    const containerEl = containerRef.current;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!containerEl || reduced) {
+      onComplete();
+      return;
+    }
+
+    const W = window.innerWidth;
+    const H = window.innerHeight;
+    const V = Math.min(W, H);
+    const baseSize = Math.max(26, Math.min(64, V * 0.07));
+    const supportsPath =
+      typeof CSS !== "undefined" &&
+      CSS.supports("clip-path", "path(evenodd, 'M0 0H1V1H0Z')");
+
+    const iris = document.createElement("div");
+    iris.className = "intro-reveal";
+    iris.setAttribute("aria-hidden", "true");
+    iris.innerHTML =
+      '<span class="absolute -top-[3.5px] -left-[3.5px] w-[7px] h-[7px] bg-[#EDECF1] border border-[#B4A1FB]"></span>' +
+      '<span class="absolute -top-[3.5px] -right-[3.5px] w-[7px] h-[7px] bg-[#EDECF1] border border-[#B4A1FB]"></span>' +
+      '<span class="absolute -bottom-[3.5px] -left-[3.5px] w-[7px] h-[7px] bg-[#EDECF1] border border-[#B4A1FB]"></span>' +
+      '<span class="absolute -bottom-[3.5px] -right-[3.5px] w-[7px] h-[7px] bg-[#EDECF1] border border-[#B4A1FB]"></span>' +
+      '<span class="intro-reveal-dims"><b>0</b> &times; <b>0</b></span>';
+    document.body.appendChild(iris);
+
+    const dimNodes = iris.querySelectorAll("b");
+    const dimsEl = iris.querySelector(".intro-reveal-dims") as HTMLElement | null;
+    const box = { w: 0, h: 0 };
+
+    const syncIris = () => {
+      const x = (W - box.w) / 2;
+      const y = (H - box.h) / 2;
+      iris.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+      iris.style.width = `${box.w.toFixed(1)}px`;
+      iris.style.height = `${box.h.toFixed(1)}px`;
+      if (dimNodes[0]) dimNodes[0].textContent = String(Math.round(box.w));
+      if (dimNodes[1]) dimNodes[1].textContent = String(Math.round(box.h));
+      if (supportsPath) {
+        containerEl.style.clipPath = `path(evenodd, 'M0 0H${W}V${H}H0Z M${x.toFixed(1)} ${y.toFixed(
+          1
+        )}H${(x + box.w).toFixed(1)}V${(y + box.h).toFixed(1)}H${x.toFixed(1)}Z')`;
+      }
+    };
+
+    syncIris();
 
     const tl = gsap.timeline({
       onComplete: () => {
+        iris.remove();
+        containerEl.style.clipPath = "";
         onComplete();
       },
     });
 
-    if (revealRef.current && containerRef.current) {
-      tl.fromTo(
-        revealRef.current,
-        { width: 184, height: 120, opacity: 1 },
+    tl.to(box, {
+      w: (baseSize * W) / V,
+      h: (baseSize * H) / V,
+      duration: 0.2,
+      ease: "back.out(2.4)",
+      onUpdate: syncIris,
+    })
+      .to(
+        box,
         {
-          width: "102vw",
-          height: "102vh",
-          duration: 0.7,
-          ease: "power4.inOut",
-        }
-      ).to(
-        containerRef.current,
-        {
-          opacity: 0,
-          duration: 0.45,
-          ease: "power2.out",
+          w: W + 4,
+          h: H + 4,
+          duration: 0.85,
+          ease: "expo.inOut",
+          onUpdate: syncIris,
         },
-        "-=0.15"
-      );
-    } else {
-      onComplete();
+        0.32
+      )
+      .to(dimsEl, { autoAlpha: 0, duration: 0.18, ease: "power1.out" }, 0.62)
+      .to(iris, { opacity: 0, duration: 0.25, ease: "power1.out" }, 0.95);
+
+    if (!supportsPath) {
+      tl.to(containerEl, { opacity: 0, duration: 0.75, ease: "power2.inOut" }, 0.32);
     }
   };
 
