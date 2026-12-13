@@ -17,7 +17,7 @@ const FILM_BEATS = [
   { chapter: "HELLO", headline: "HELLO.", sub: "01 / 08 — HELLO", accent: "FRAME 001" },
   { chapter: "IDENTITY", headline: BRAND.fullName, sub: "02 / 08 — IDENTITY", accent: "WEB & AI STUDIO" },
   { chapter: "DISCIPLINE", headline: "WEB & AI", sub: "03 / 08 — DISCIPLINE", accent: "HUMAN TASTE × CODE" },
-  { chapter: "SELECTED WORK", headline: "31+ SITES", sub: "04 / 08 — SELECTED WORK", accent: "LIVE CLIENT LAUNCHES" },
+  { chapter: "SELECTED WORK", headline: "29+ SITES", sub: "04 / 08 — SELECTED WORK", accent: "LIVE CLIENT LAUNCHES" },
   { chapter: "MANIFESTO", headline: "TASTE DOESN’T.", sub: "05 / 08 — MANIFESTO", accent: "TOOLS CHANGE" },
   { chapter: "SERVICES", headline: "WHAT I DO.", sub: "06 / 08 — SERVICES", accent: "WEB / E-COM / BRAND" },
   { chapter: "ABOUT", headline: "I MAKE IT GOOD.", sub: "07 / 08 — ABOUT", accent: "NEXT GEN CREATIVE" },

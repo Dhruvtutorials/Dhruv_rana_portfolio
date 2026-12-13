@@ -520,18 +520,6 @@ export const ALL_WORK_PROJECTS: ProjectItem[] = [
   ),
   makeProject(
     "22",
-    "bipinvalani",
-    "BIPINVALANI",
-    "https://bipinvalani.com/",
-    "/images/work/bipinvalani.jpg",
-    "TECH & SERVICES",
-    "Digital Business Consultant",
-    "Personal Brand, Editorial Layout, Web Dev",
-    "Digital business consulting and growth advisory platform for Bipin Valani structured around client milestones and strategy inquiries.",
-    {}
-  ),
-  makeProject(
-    "23",
     "geetha-textile",
     "GEETHA TEXTILE",
     "https://geethatextile.com/",
@@ -543,7 +531,7 @@ export const ALL_WORK_PROJECTS: ProjectItem[] = [
     {}
   ),
   makeProject(
-    "24",
+    "23",
     "theluasa",
     "THELUASA",
     "https://theluasa.com/",
@@ -555,7 +543,7 @@ export const ALL_WORK_PROJECTS: ProjectItem[] = [
     {}
   ),
   makeProject(
-    "25",
+    "24",
     "urja-consulting",
     "URJA CONSULTING",
     "https://ucengineer.com/",
@@ -567,7 +555,7 @@ export const ALL_WORK_PROJECTS: ProjectItem[] = [
     {}
   ),
   makeProject(
-    "26",
+    "25",
     "farmcut",
     "FARMCUT",
     "https://farmcut.in/",
@@ -579,7 +567,7 @@ export const ALL_WORK_PROJECTS: ProjectItem[] = [
     {}
   ),
   makeProject(
-    "27",
+    "26",
     "adking",
     "ADKING",
     "https://adkingpublicity.com/",
@@ -591,19 +579,7 @@ export const ALL_WORK_PROJECTS: ProjectItem[] = [
     {}
   ),
   makeProject(
-    "28",
-    "bayun",
-    "BAYUN",
-    "https://bayun.in/",
-    "/images/work/bayun.jpg",
-    "FASHION & LIFESTYLE",
-    "Apparel & Brand Label",
-    "Brand Web, Product Layout, Mobile UX",
-    "Contemporary digital storefront for Bayun featuring crisp collection displays, balanced typography, and smooth mobile navigation.",
-    {}
-  ),
-  makeProject(
-    "29",
+    "27",
     "texora-global",
     "TEXORA GLOBAL",
     "https://texoraglobal.in/",
@@ -615,7 +591,7 @@ export const ALL_WORK_PROJECTS: ProjectItem[] = [
     {}
   ),
   makeProject(
-    "30",
+    "28",
     "fire-tech",
     "NIFT (FIRE TECH)",
     "https://newindiafire.com/",
@@ -627,7 +603,7 @@ export const ALL_WORK_PROJECTS: ProjectItem[] = [
     {}
   ),
   makeProject(
-    "31",
+    "29",
     "hong-star",
     "HONG STAR",
     "https://hongstar.in/",
