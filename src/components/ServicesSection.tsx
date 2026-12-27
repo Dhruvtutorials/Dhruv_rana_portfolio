@@ -150,9 +150,8 @@ export const ServicesSection = React.memo(function ServicesSection() {
 
           <div className="md:col-span-5">
             <p className="text-[var(--fg-2)] text-[length:var(--t-body)] leading-[1.5] m-0 max-w-[44ch]">
-              I design brands, socials and websites: everything a brand needs in a world
-              that moves this fast. Anything you can think of, I can visualise and make
-              real.
+              From WordPress &amp; Shopify storefronts to full-stack Python, Django &amp; PHP
+              systems — everything a brand or business needs to launch fast and scale cleanly.
             </p>
           </div>
         </div>
@@ -174,8 +173,10 @@ export const ServicesSection = React.memo(function ServicesSection() {
               onClick={(e) => {
                 e.preventDefault();
                 soundEngine.playTick(600, 0.04);
-                const targetId = svc.href.replace("#", "wk-");
-                const el = document.getElementById(targetId);
+                const rawId = svc.href.replace("#", "");
+                const el =
+                  document.getElementById(rawId) ||
+                  document.getElementById(`wk-${rawId}`);
                 el?.scrollIntoView({ behavior: "smooth" });
               }}
               className={`svc-row block py-7 md:py-9 px-2 md:px-4 ${

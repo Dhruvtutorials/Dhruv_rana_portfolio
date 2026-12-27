@@ -152,6 +152,60 @@ function drawToolGlyph(ctx: CanvasRenderingContext2D, name: string, cx: number, 
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText("WOO", cx, cy);
+  } else if (key.includes("python")) {
+    ctx.beginPath();
+    ctx.roundRect(cx - 24, cy - 18, 48, 36, 10);
+    ctx.stroke();
+    ctx.font = "900 22px Satoshi, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("PY", cx, cy + 1);
+  } else if (key.includes("django")) {
+    ctx.beginPath();
+    ctx.arc(cx, cy, 27, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.font = "900 24px Satoshi, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("dj", cx, cy);
+  } else if (key.includes("php")) {
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, 30, 19, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.font = "900 20px Satoshi, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("PHP", cx, cy + 1);
+  } else if (key.includes("mysql")) {
+    ctx.beginPath();
+    ctx.ellipse(cx, cy - 16, 22, 8, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(cx - 22, cy - 16);
+    ctx.lineTo(cx - 22, cy + 16);
+    ctx.ellipse(cx, cy + 16, 22, 8, 0, Math.PI, 0, true);
+    ctx.lineTo(cx + 22, cy - 16);
+    ctx.stroke();
+  } else if (key.includes("elementor")) {
+    ctx.beginPath();
+    ctx.arc(cx, cy, 27, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillRect(cx - 12, cy - 13, 5, 26);
+    ctx.fillRect(cx - 2, cy - 13, 14, 5);
+    ctx.fillRect(cx - 2, cy - 2.5, 14, 5);
+    ctx.fillRect(cx - 2, cy + 8, 14, 5);
+  } else if (key.includes("git")) {
+    ctx.beginPath();
+    ctx.arc(cx - 12, cy - 14, 6, 0, Math.PI * 2);
+    ctx.arc(cx - 12, cy + 16, 6, 0, Math.PI * 2);
+    ctx.arc(cx + 14, cy - 2, 6, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(cx - 12, cy - 8);
+    ctx.lineTo(cx - 12, cy + 10);
+    ctx.moveTo(cx - 7, cy - 11);
+    ctx.lineTo(cx + 9, cy - 4);
+    ctx.stroke();
   } else {
     ctx.strokeRect(cx - 20, cy - 20, 40, 40);
     ctx.fillRect(cx - 5, cy - 5, 10, 10);

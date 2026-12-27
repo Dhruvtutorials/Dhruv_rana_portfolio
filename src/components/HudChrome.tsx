@@ -280,24 +280,6 @@ export const HudChrome = React.memo(function HudChrome({
         </div>
       </div>
 
-      {/* Fixed right-edge Nominee tab */}
-      <a
-        id="awwwards"
-        href="#work"
-        className="hidden md:flex fixed right-0 top-[42%] z-[55] w-[37px] h-[120px] bg-white text-[#0B0911] flex-col items-center justify-between py-3 shadow-sm transition-transform duration-300 hover:-translate-x-1"
-        aria-label="Site of the Day Nominee"
-      >
-        <span className="font-display font-black text-[15px] tracking-tight leading-none">
-          W.
-        </span>
-        <span
-          className="font-display font-bold text-[11px] tracking-tight"
-          style={{ writingMode: "vertical-rl", transform: "rotate(180deg)" }}
-        >
-          Nominee
-        </span>
-      </a>
-
       {/* Custom Figma-style desktop cursor + live X/Y coordinates */}
       <div
         ref={cursorRef}

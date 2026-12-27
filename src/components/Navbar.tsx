@@ -17,6 +17,7 @@ interface NavbarProps {
 
 const NAV_ITEMS = [
   { id: "work", label: "WORK", num: "04" },
+  { id: "engineering", label: "ENGINEERING", num: "ENG" },
   { id: "services", label: "SERVICES", num: "06" },
   { id: "about", label: "ABOUT", num: "07" },
   { id: "contact", label: "CONTACT", num: "08" },
@@ -264,7 +265,7 @@ export function Navbar({
               {BRAND.email}
             </a>
             <div className="flex items-center gap-6 mono text-[#A4A2A9]">
-              {BRAND.socials.slice(0, 3).map((s) => (
+              {BRAND.socials.slice(0, 4).map((s) => (
                 <a key={s.key} href={s.href} target="_blank" rel="noreferrer">
                   {s.key}
                 </a>

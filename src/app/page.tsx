@@ -118,6 +118,7 @@ export default function HomePage() {
       }
 
       const workEl = document.getElementById("work");
+      const engEl = document.getElementById("engineering");
       const mfEl = document.getElementById("manifesto");
       const svcEl = document.getElementById("services");
       const abtEl = document.getElementById("about");
@@ -139,6 +140,9 @@ export default function HomePage() {
       } else if (mfEl && mfEl.getBoundingClientRect().top <= mid) {
         nextCh = 4;
         nextSec = "manifesto";
+      } else if (engEl && engEl.getBoundingClientRect().top <= mid) {
+        nextCh = 3;
+        nextSec = "engineering";
       } else if (workEl && workEl.getBoundingClientRect().top <= mid) {
         nextCh = 3;
         nextSec = "work";

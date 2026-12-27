@@ -590,8 +590,8 @@ export const ContactFooter = React.memo(function ContactFooter({ onBackToTop }: 
           )}
         </div>
 
-        {/* 4-column Social Links */}
-        <div className="socials grid grid-cols-1 md:grid-cols-4 border-t border-b border-[var(--line)]">
+        {/* 5-column Social Links */}
+        <div className="socials grid grid-cols-1 md:grid-cols-5 border-t border-b border-[var(--line)]">
           {BRAND.socials.map((soc, idx) => (
             <a
               key={soc.key}
