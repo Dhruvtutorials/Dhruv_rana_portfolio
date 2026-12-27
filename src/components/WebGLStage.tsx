@@ -7,7 +7,8 @@ import { assetUrl } from "@/lib/assets";
 import { soundEngine } from "@/lib/sound";
 
 interface WebGLStageProps {
-  disciplineProgress: number;
+  disciplineProgress?: number;
+  disciplineProgressRef?: React.RefObject<number>;
   heroVisible: boolean;
   introVisible?: boolean;
   glitchTrigger?: number;
@@ -430,8 +431,9 @@ function drawHeroTypographyCanvas(
   ctx.restore();
 }
 
-export function WebGLStage({
-  disciplineProgress,
+export const WebGLStage = React.memo(function WebGLStage({
+  disciplineProgress = 0,
+  disciplineProgressRef,
   heroVisible,
   introVisible = false,
   glitchTrigger = 0,
@@ -442,9 +444,20 @@ export function WebGLStage({
   const introVisibleRef = useRef(introVisible);
   const glitchEndRef = useRef(0);
   const scrambleStartRef = useRef(0);
+  const wakeLoopRef = useRef<(() => void) | null>(null);
 
-  progressRef.current = disciplineProgress;
+  if (disciplineProgressRef) {
+    progressRef.current = disciplineProgressRef.current;
+  } else {
+    progressRef.current = disciplineProgress;
+  }
   visibleRef.current = heroVisible;
+
+  useEffect(() => {
+    if (heroVisible) {
+      wakeLoopRef.current?.();
+    }
+  }, [heroVisible]);
 
   // Trigger scramble + brief glitch when intro closes
   useEffect(() => {
@@ -473,7 +486,7 @@ export function WebGLStage({
       alpha: false,
       powerPreference: "high-performance",
     });
-    let currentDpr = Math.min(window.devicePixelRatio || 1, 2);
+    let currentDpr = Math.min(window.devicePixelRatio || 1, 1.5);
     renderer.setPixelRatio(currentDpr);
     renderer.setSize(window.innerWidth, window.innerHeight, false);
 
@@ -495,7 +508,7 @@ export function WebGLStage({
       minFilter: THREE.LinearFilter,
       magFilter: THREE.LinearFilter,
       format: THREE.RGBAFormat,
-      samples: isWebGL2 ? 4 : 0,
+      samples: isWebGL2 ? 2 : 0,
     });
     const rtMask = new THREE.WebGLRenderTarget(rtW, rtH, {
       minFilter: THREE.LinearFilter,
@@ -982,7 +995,7 @@ export function WebGLStage({
     const onResize = () => {
       const w = window.innerWidth;
       const h = window.innerHeight;
-      const nextDpr = Math.min(window.devicePixelRatio || 1, 2);
+      const nextDpr = Math.min(window.devicePixelRatio || 1, 1.5);
       lastWinW = w;
       lastWinH = h;
       lastDpr = nextDpr;
@@ -1016,13 +1029,14 @@ export function WebGLStage({
     let rafId = 0;
 
     const animate = () => {
-      rafId = requestAnimationFrame(animate);
       if (!visibleRef.current) {
+        rafId = 0;
         emitStageCardBox(null);
         return;
       }
+      rafId = requestAnimationFrame(animate);
 
-      const curDpr = Math.min(window.devicePixelRatio || 1, 2);
+      const curDpr = Math.min(window.devicePixelRatio || 1, 1.5);
       if (
         window.innerWidth !== lastWinW ||
         window.innerHeight !== lastWinH ||
@@ -1033,7 +1047,7 @@ export function WebGLStage({
 
       const dt = Math.min(0.05, clock.getDelta());
       const t = clock.elapsedTime;
-      const dp = progressRef.current;
+      const dp = disciplineProgressRef ? disciplineProgressRef.current : progressRef.current;
       const now = performance.now();
 
       const isMobile = window.innerWidth <= 760;
@@ -1255,10 +1269,18 @@ export function WebGLStage({
       renderer.render(quadScene, quadCam);
     };
 
+    wakeLoopRef.current = () => {
+      if (!rafId && visibleRef.current) {
+        clock.getDelta();
+        rafId = requestAnimationFrame(animate);
+      }
+    };
+
     animate();
 
     return () => {
-      cancelAnimationFrame(rafId);
+      wakeLoopRef.current = null;
+      if (rafId) cancelAnimationFrame(rafId);
       emitStageCardBox(null);
       resizeObs?.disconnect();
       window.removeEventListener("pointermove", onPointerMove);
@@ -1297,4 +1319,4 @@ export function WebGLStage({
       <canvas ref={canvasRef} className="stage w-full h-full block pointer-events-none" />
     </div>
   );
-}
+});

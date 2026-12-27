@@ -8,7 +8,7 @@ import { soundEngine } from "@/lib/sound";
 
 gsap.registerPlugin(ScrollTrigger);
 
-export function ServicesSection() {
+export const ServicesSection = React.memo(function ServicesSection() {
   const sectionRef = useRef<HTMLElement>(null);
   const trailRef = useRef<HTMLDivElement>(null);
   const lastTrailRef = useRef({ x: -999, y: -999, pitch: 0 });
@@ -249,4 +249,4 @@ export function ServicesSection() {
       </div>
     </section>
   );
-}
+});

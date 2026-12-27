@@ -93,6 +93,19 @@ function ProjectCarousel3D({
       const rect = el.getBoundingClientRect();
       if (rect.width > 0 && rect.height > 0) {
         sizeRef.current = { w: rect.width, h: rect.height };
+        const cardH = Math.max(175, Math.min(310, rect.height * 0.62));
+        const cardW = cardH * 0.62;
+        const wStr = `${cardW.toFixed(1)}px`;
+        const hStr = `${cardH.toFixed(1)}px`;
+        const mlStr = `${(-cardW / 2).toFixed(1)}px`;
+        const mtStr = `${(-cardH * 0.56).toFixed(1)}px`;
+        for (const cardEl of cardRefs.current) {
+          if (!cardEl) continue;
+          cardEl.style.width = wStr;
+          cardEl.style.height = hStr;
+          cardEl.style.marginLeft = mlStr;
+          cardEl.style.marginTop = mtStr;
+        }
       }
     };
     updateSize();
@@ -215,10 +228,6 @@ function ProjectCarousel3D({
         const z = (1 - Math.cos(g)) * radius + popZ;
 
         cardEl.style.visibility = "visible";
-        cardEl.style.width = `${cardW.toFixed(1)}px`;
-        cardEl.style.height = `${cardH.toFixed(1)}px`;
-        cardEl.style.marginLeft = `${(-cardW / 2).toFixed(1)}px`;
-        cardEl.style.marginTop = `${(-cardH * 0.56).toFixed(1)}px`;
         cardEl.style.transform = `translate3d(${x.toFixed(1)}px, 0px, ${z.toFixed(
           1
         )}px) rotateY(${(-g).toFixed(4)}rad)`;
@@ -373,14 +382,14 @@ function ProjectCarousel3D({
             <div
               className="cc-f relative w-full h-full rounded-[12px] overflow-hidden bg-[#110D1D]"
               style={{
-                boxShadow: "0 0 0 1px rgba(237, 236, 241, 0.16), 0 30px 60px rgba(0, 0, 0, 0.55)",
-                WebkitBoxReflect:
-                  "below 12px linear-gradient(transparent 64%, rgba(0, 0, 0, 0.24))",
+                boxShadow: "0 0 0 1px rgba(237, 236, 241, 0.16), 0 24px 48px rgba(0, 0, 0, 0.5)",
               }}
             >
               <img
                 src={slide.image}
                 alt={slide.title}
+                loading="lazy"
+                decoding="async"
                 draggable={false}
                 className="w-full h-full object-cover object-top pointer-events-none"
               />
@@ -864,15 +873,23 @@ function WorkShowcaseCard({
   );
 }
 
-export function SelectedWork({ onOpenProject }: SelectedWorkProps) {
+export const SelectedWork = React.memo(function SelectedWork({ onOpenProject }: SelectedWorkProps) {
   const stackRef = useRef<HTMLDivElement>(null);
+  const previewRef = useRef<HTMLDivElement>(null);
   const [activeCat, setActiveCat] = useState<"ALL" | WorkCategory>("ALL");
   const [query, setQuery] = useState("");
   const [hoveredArchive, setHoveredArchive] = useState<{
     project: ProjectItem;
     dir: "top" | "bottom";
   } | null>(null);
-  const [previewPos, setPreviewPos] = useState({ x: 0, y: 0 });
+
+  const movePreview = (x: number, y: number) => {
+    const el = previewRef.current;
+    if (!el) return;
+    const px = Math.min(x + 28, window.innerWidth - 340);
+    const py = Math.max(80, y - 110);
+    el.style.transform = `translate3d(${px}px, ${py}px, 0)`;
+  };
 
   useEffect(() => {
     const ctx = gsap.context(() => {
@@ -1061,10 +1078,10 @@ export function SelectedWork({ onOpenProject }: SelectedWorkProps) {
                   const d =
                     e.clientY - rect.top < rect.height / 2 ? "top" : "bottom";
                   setHoveredArchive({ project, dir: d });
-                  setPreviewPos({ x: e.clientX, y: e.clientY });
+                  requestAnimationFrame(() => movePreview(e.clientX, e.clientY));
                 }}
                 onPointerMove={(e) => {
-                  setPreviewPos({ x: e.clientX, y: e.clientY });
+                  movePreview(e.clientX, e.clientY);
                 }}
                 onPointerLeave={() => setHoveredArchive(null)}
                 className={`svc-row py-4 md:py-5 px-2 md:px-4 ${
@@ -1155,18 +1172,13 @@ export function SelectedWork({ onOpenProject }: SelectedWorkProps) {
         {/* Desktop Floating Live Preview Card on Row Hover */}
         {hoveredArchive && (
           <div
-            className="hidden lg:block fixed pointer-events-none z-40 w-[300px] aspect-[16/10] border border-[#B4A1FB]/60 bg-[#0C0815] overflow-hidden shadow-2xl"
-            style={{
-              left: Math.min(
-                previewPos.x + 28,
-                (typeof window !== "undefined" ? window.innerWidth : 1440) - 340
-              ),
-              top: Math.max(80, previewPos.y - 110),
-            }}
+            ref={previewRef}
+            className="hidden lg:block fixed top-0 left-0 pointer-events-none z-40 w-[300px] aspect-[16/10] border border-[#B4A1FB]/60 bg-[#0C0815] overflow-hidden shadow-2xl will-change-transform"
           >
             <img
               src={hoveredArchive.project.image}
               alt=""
+              decoding="async"
               className="w-full h-full object-cover object-top"
             />
             <div className="absolute bottom-0 inset-x-0 px-2.5 py-1.5 bg-[#0C0815]/90 border-t border-[#EDECF1]/15 flex items-center justify-between font-mono text-[9.5px] text-[#EDECF1]">
@@ -1178,4 +1190,4 @@ export function SelectedWork({ onOpenProject }: SelectedWorkProps) {
       </div>
     </section>
   );
-}
+});

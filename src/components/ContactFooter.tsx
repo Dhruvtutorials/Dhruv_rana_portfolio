@@ -13,7 +13,7 @@ interface ContactFooterProps {
   onBackToTop: () => void;
 }
 
-export function ContactFooter({ onBackToTop }: ContactFooterProps) {
+export const ContactFooter = React.memo(function ContactFooter({ onBackToTop }: ContactFooterProps) {
   const [roleIdx, setRoleIdx] = useState(0);
   const [copied, setCopied] = useState(false);
   const [amsTime, setAmsTime] = useState("12:00");
@@ -717,4 +717,4 @@ export function ContactFooter({ onBackToTop }: ContactFooterProps) {
       </footer>
     </section>
   );
-}
+});

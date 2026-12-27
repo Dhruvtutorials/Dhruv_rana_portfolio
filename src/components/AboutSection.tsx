@@ -15,7 +15,7 @@ import { assetUrl } from "@/lib/assets";
 
 gsap.registerPlugin(ScrollTrigger);
 
-export function AboutSection() {
+export const AboutSection = React.memo(function AboutSection() {
   const sectionRef = useRef<HTMLElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
   const [loopIdx, setLoopIdx] = useState(0);
@@ -113,6 +113,8 @@ export function AboutSection() {
               <img
                 src={assetUrl("/images/about-portrait.jpg")}
                 alt={`${BRAND.fullName} editorial portrait`}
+                loading="lazy"
+                decoding="async"
                 className="about-fig-img w-full h-full object-cover object-[center_35%] grayscale contrast-110"
               />
             </div>
@@ -272,4 +274,4 @@ export function AboutSection() {
       </div>
     </section>
   );
-}
+});

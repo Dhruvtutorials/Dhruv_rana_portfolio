@@ -6,7 +6,6 @@ import { soundEngine } from "@/lib/sound";
 
 interface HeroIdentityProps {
   sectionRef: React.RefObject<HTMLElement | null>;
-  disciplineProgress: number; // 0 = Hero, 1 = Discipline
   onWatchFilm: () => void;
   onSeeWork: () => void;
   onConnect?: () => void;
@@ -19,18 +18,45 @@ const FOCUS_LABELS = [
   "/ CMS & E-COMMERCE",
 ];
 
-export function HeroIdentity({
+export const HeroIdentity = React.memo(function HeroIdentity({
   sectionRef,
-  disciplineProgress,
   onWatchFilm,
   onSeeWork,
   onConnect,
   onTitleHover,
 }: HeroIdentityProps) {
+  const [disciplineProgress, setDisciplineProgress] = useState(0);
   const [focusIdx, setFocusIdx] = useState(0);
   const lastGlitchRef = useRef(0);
   const crossedHalfRef = useRef(false);
   const filledCountRef = useRef(0);
+
+  // Track Hero->Discipline scroll progress locally only while Hero is in view
+  useEffect(() => {
+    let rafId = 0;
+    const update = () => {
+      rafId = 0;
+      const el = sectionRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      if (rect.bottom < -40) {
+        setDisciplineProgress((prev) => (prev === 1 ? prev : 1));
+        return;
+      }
+      const run = Math.max(1, rect.height - window.innerHeight);
+      const nextDp = Math.max(0, Math.min(1, -rect.top / run));
+      setDisciplineProgress((prev) => (Math.abs(prev - nextDp) < 0.004 && nextDp !== 0 && nextDp !== 1 ? prev : nextDp));
+    };
+    const onScroll = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(update);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    update();
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, [sectionRef]);
 
   // Discipline transition sound arpeggio + per-tag tick chimes
   useEffect(() => {
@@ -217,4 +243,4 @@ export function HeroIdentity({
       </div>
     </section>
   );
-}
+});

@@ -26,14 +26,13 @@ export default function HomePage() {
   const identityRef = useRef<HTMLElement | null>(null);
   const stairsRef = useRef<HTMLDivElement | null>(null);
   const jumpingRef = useRef(false);
+  const disciplineProgressRef = useRef(0);
 
   const [introVisible, setIntroVisible] = useState(true);
   const [introProgress, setIntroProgress] = useState(0);
   const [introChapterIdx, setIntroChapterIdx] = useState(0);
 
   const [soundOn, setSoundOn] = useState(false);
-  const [scrollProgress, setScrollProgress] = useState(0);
-  const [disciplineProgress, setDisciplineProgress] = useState(0);
   const [activeChapterIndex, setActiveChapterIndex] = useState(1);
   const [activeSection, setActiveSection] = useState("identity");
   const [heroVisible, setHeroVisible] = useState(true);
@@ -68,7 +67,7 @@ export default function HomePage() {
   // Initialize Lenis smooth scroll + GSAP ScrollTrigger sync + scroll wind audio
   useEffect(() => {
     const lenis = new Lenis({
-      lerp: 0.085,
+      lerp: 0.1,
       smoothWheel: true,
     });
     lenisRef.current = lenis;
@@ -101,27 +100,23 @@ export default function HomePage() {
     }
   }, []);
 
-  // Scroll tracking for HUD timecode, chapter indicator, and Hero->Discipline progress
+  // Discrete chapter/section tracking (no per-pixel React setState on scroll)
   useEffect(() => {
-    const onScroll = () => {
-      const docHeight =
-        document.documentElement.scrollHeight - window.innerHeight;
-      const y = window.scrollY;
-      const totalP = docHeight > 0 ? Math.max(0, Math.min(1, y / docHeight)) : 0;
-      setScrollProgress(totalP);
+    let rafId = 0;
 
-      // Compute Hero -> Discipline progress
+    const measure = () => {
+      rafId = 0;
       const idEl = identityRef.current;
       let dp = 0;
       if (idEl) {
         const rect = idEl.getBoundingClientRect();
         const run = Math.max(1, rect.height - window.innerHeight);
         dp = Math.max(0, Math.min(1, -rect.top / run));
-        setDisciplineProgress(dp);
-        setHeroVisible(rect.bottom > 0);
+        disciplineProgressRef.current = dp;
+        const nextHeroVis = rect.bottom > 0;
+        setHeroVisible((prev) => (prev === nextHeroVis ? prev : nextHeroVis));
       }
 
-      // Determine active chapter & section
       const workEl = document.getElementById("work");
       const mfEl = document.getElementById("manifesto");
       const svcEl = document.getElementById("services");
@@ -129,34 +124,43 @@ export default function HomePage() {
       const cntEl = document.getElementById("contact");
 
       const mid = window.innerHeight * 0.42;
+      let nextCh = 1;
+      let nextSec = "identity";
 
       if (cntEl && cntEl.getBoundingClientRect().top <= mid) {
-        setActiveChapterIndex(7);
-        setActiveSection("contact");
+        nextCh = 7;
+        nextSec = "contact";
       } else if (abtEl && abtEl.getBoundingClientRect().top <= mid) {
-        setActiveChapterIndex(6);
-        setActiveSection("about");
+        nextCh = 6;
+        nextSec = "about";
       } else if (svcEl && svcEl.getBoundingClientRect().top <= mid) {
-        setActiveChapterIndex(5);
-        setActiveSection("services");
+        nextCh = 5;
+        nextSec = "services";
       } else if (mfEl && mfEl.getBoundingClientRect().top <= mid) {
-        setActiveChapterIndex(4);
-        setActiveSection("manifesto");
+        nextCh = 4;
+        nextSec = "manifesto";
       } else if (workEl && workEl.getBoundingClientRect().top <= mid) {
-        setActiveChapterIndex(3);
-        setActiveSection("work");
+        nextCh = 3;
+        nextSec = "work";
       } else if (dp >= 0.64) {
-        setActiveChapterIndex(2);
-        setActiveSection("identity");
-      } else {
-        setActiveChapterIndex(1);
-        setActiveSection("identity");
+        nextCh = 2;
+        nextSec = "identity";
       }
+
+      setActiveChapterIndex((prev) => (prev === nextCh ? prev : nextCh));
+      setActiveSection((prev) => (prev === nextSec ? prev : nextSec));
+    };
+
+    const onScroll = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(measure);
     };
 
     window.addEventListener("scroll", onScroll, { passive: true });
-    onScroll();
-    return () => window.removeEventListener("scroll", onScroll);
+    measure();
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", onScroll);
+    };
   }, []);
 
   const handleToggleSound = useCallback(() => {
@@ -222,11 +226,41 @@ export default function HomePage() {
     window.history.replaceState(null, "", window.location.pathname);
   }, []);
 
+  const handleWatchFilm = useCallback(() => {
+    setIntroProgress(0);
+    setIntroChapterIdx(0);
+    setIntroVisible(true);
+  }, []);
+
+  const handleSeeWork = useCallback(() => {
+    handleNavigate("work");
+  }, [handleNavigate]);
+
+  const handleConnect = useCallback(() => {
+    handleNavigate("contact");
+  }, [handleNavigate]);
+
+  const handleTitleHover = useCallback(() => {
+    setGlitchCount((c) => c + 1);
+  }, []);
+
+  const handleOpenProject = useCallback((p: ProjectItem) => {
+    setActiveProject(p);
+  }, []);
+
+  const handleBackToTop = useCallback(() => {
+    if (lenisRef.current) {
+      lenisRef.current.scrollTo(0, { duration: 1.4 });
+    } else {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }, []);
+
   return (
     <main className="relative min-h-screen bg-[#0C0815] text-[#EDECF1]">
       {/* Fixed 3D Three.js Stage */}
       <WebGLStage
-        disciplineProgress={disciplineProgress}
+        disciplineProgressRef={disciplineProgressRef}
         heroVisible={heroVisible && !introVisible}
         introVisible={introVisible}
         glitchTrigger={glitchCount}
@@ -235,7 +269,6 @@ export default function HomePage() {
       {/* Persistent Viewport HUD Chrome + Custom Figma Cursor */}
       <HudChrome
         activeChapterIndex={introVisible ? introChapterIdx : activeChapterIndex}
-        scrollProgress={scrollProgress}
         introActive={introVisible}
         introProgress={introProgress}
       />
@@ -246,11 +279,7 @@ export default function HomePage() {
           activeSection={activeSection}
           soundOn={soundOn}
           onToggleSound={handleToggleSound}
-          onReplayFilm={() => {
-            setIntroProgress(0);
-            setIntroChapterIdx(0);
-            setIntroVisible(true);
-          }}
+          onReplayFilm={handleWatchFilm}
           onNavigate={handleNavigate}
         />
       )}
@@ -270,19 +299,14 @@ export default function HomePage() {
       {/* 03. Main Hero & 04. Discipline */}
       <HeroIdentity
         sectionRef={identityRef}
-        disciplineProgress={disciplineProgress}
-        onWatchFilm={() => {
-          setIntroProgress(0);
-          setIntroChapterIdx(0);
-          setIntroVisible(true);
-        }}
-        onSeeWork={() => handleNavigate("work")}
-        onConnect={() => handleNavigate("contact")}
-        onTitleHover={() => setGlitchCount((c) => c + 1)}
+        onWatchFilm={handleWatchFilm}
+        onSeeWork={handleSeeWork}
+        onConnect={handleConnect}
+        onTitleHover={handleTitleHover}
       />
 
       {/* 05. Selected Work / Sticky Stacked Portfolio */}
-      <SelectedWork onOpenProject={(p) => setActiveProject(p)} />
+      <SelectedWork onOpenProject={handleOpenProject} />
 
       {/* 05B. Engineering Portfolio (AutoSpot Car Rental & VoteChain) */}
       <EngineeringSection />
@@ -297,15 +321,7 @@ export default function HomePage() {
       <AboutSection />
 
       {/* 10. Contact & 11. Footer */}
-      <ContactFooter
-        onBackToTop={() => {
-          if (lenisRef.current) {
-            lenisRef.current.scrollTo(0, { duration: 1.4 });
-          } else {
-            window.scrollTo({ top: 0, behavior: "smooth" });
-          }
-        }}
-      />
+      <ContactFooter onBackToTop={handleBackToTop} />
 
       {/* Interactive Case Study Modal */}
       <CaseStudyModal

@@ -6,7 +6,6 @@ import { soundEngine } from "@/lib/sound";
 
 interface HudChromeProps {
   activeChapterIndex: number;
-  scrollProgress: number;
   introActive: boolean;
   introProgress: number;
 }
@@ -22,15 +21,53 @@ function formatTimecode(seconds: number): string {
   return `00:00:${ss}:${ff}`;
 }
 
-export function HudChrome({
+export const HudChrome = React.memo(function HudChrome({
   activeChapterIndex,
-  scrollProgress,
   introActive,
   introProgress,
 }: HudChromeProps) {
   const chapter = CHAPTERS[activeChapterIndex] ?? CHAPTERS[1];
   const targetChapterText = `${chapter.num} / ${chapter.total} — ${chapter.label}`;
   const [scrambledChapter, setScrambledChapter] = useState(targetChapterText);
+  const timecodeRef = useRef<HTMLDivElement>(null);
+  const barFillRef = useRef<HTMLElement>(null);
+
+  // Direct-DOM scroll progress & timecode updates (0 React re-renders during scroll)
+  useEffect(() => {
+    if (introActive) {
+      const tc = formatTimecode(introProgress * 18);
+      if (timecodeRef.current && timecodeRef.current.textContent !== tc) {
+        timecodeRef.current.textContent = tc;
+      }
+      if (barFillRef.current) {
+        barFillRef.current.style.setProperty("--scroll-p", String(introProgress));
+      }
+      return;
+    }
+
+    let rafId = 0;
+    const syncScroll = () => {
+      rafId = 0;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const p = docHeight > 0 ? Math.max(0, Math.min(1, window.scrollY / docHeight)) : 0;
+      const tc = formatTimecode(p * 18);
+      if (timecodeRef.current && timecodeRef.current.textContent !== tc) {
+        timecodeRef.current.textContent = tc;
+      }
+      if (barFillRef.current) {
+        barFillRef.current.style.setProperty("--scroll-p", p.toFixed(4));
+      }
+    };
+    const onScroll = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(syncScroll);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    syncScroll();
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, [introActive, introProgress]);
 
   // Character-scramble transition on section/chapter change
   useEffect(() => {
@@ -89,6 +126,8 @@ export function HudChrome({
     let lastBoxHost: HTMLElement | null = null;
     let lastStageActive = false;
 
+    let lastHoverCheck = 0;
+
     const onMove = (e: PointerEvent) => {
       targetX = e.clientX;
       targetY = e.clientY;
@@ -97,6 +136,10 @@ export function HudChrome({
         const cy = String(Math.round(e.clientY)).padStart(4, "0");
         coordRef.current.textContent = `X ${cx} Y ${cy}`;
       }
+      const now = performance.now();
+      if (now - lastHoverCheck < 40) return;
+      lastHoverCheck = now;
+
       const el = document.elementFromPoint(e.clientX, e.clientY) as HTMLElement | null;
 
       const labelHost = el?.closest("[data-cursor-label]") as HTMLElement | null;
@@ -112,21 +155,21 @@ export function HudChrome({
         !boxHost.hasAttribute("data-own-figma-box") &&
         !boxHost.closest("[data-no-cursor-box]")
       ) {
-        const rect = boxHost.getBoundingClientRect();
-        if (rect.width > 4 && rect.height > 4 && rect.width < window.innerWidth * 0.96) {
-          if (boxHost !== lastBoxHost) {
-            lastBoxHost = boxHost;
-            soundEngine.ui("hover", e.clientX / Math.max(1, window.innerWidth));
+        if (boxHost !== lastBoxHost) {
+          lastBoxHost = boxHost;
+          soundEngine.ui("hover", e.clientX / Math.max(1, window.innerWidth));
+          const rect = boxHost.getBoundingClientRect();
+          if (rect.width > 4 && rect.height > 4 && rect.width < window.innerWidth * 0.96) {
+            setSelRect({
+              left: Math.round(rect.left),
+              top: Math.round(rect.top),
+              width: Math.round(rect.width),
+              height: Math.round(rect.height),
+            });
+          } else {
+            lastBoxHost = null;
+            setSelRect((prev) => (prev ? null : prev));
           }
-          setSelRect({
-            left: Math.round(rect.left),
-            top: Math.round(rect.top),
-            width: Math.round(rect.width),
-            height: Math.round(rect.height),
-          });
-        } else {
-          lastBoxHost = null;
-          setSelRect((prev) => (prev ? null : prev));
         }
       } else {
         lastBoxHost = null;
@@ -194,10 +237,6 @@ export function HudChrome({
     };
   }, []);
 
-  const currentProgress = introActive ? introProgress : scrollProgress;
-  const currentTimeSec = currentProgress * 18;
-  const timecode = formatTimecode(currentTimeSec);
-
   return (
     <>
       {/* Persistent HUD border + rulers + grid crosshairs */}
@@ -230,12 +269,14 @@ export function HudChrome({
       {/* Bottom Timecode + Chapter + Geo + Progress bar */}
       <div className="hud-bottom" aria-hidden="true">
         <div className="hud-bottom-grid">
-          <div className="tabular-nums">{timecode}</div>
+          <div ref={timecodeRef} className="tabular-nums">
+            00:00:00:00
+          </div>
           <div className="hud-chapter">{scrambledChapter}</div>
           <div className="hud-geo">{BRAND.geo}</div>
         </div>
         <div className="hud-bar">
-          <i style={{ "--scroll-p": currentProgress } as React.CSSProperties} />
+          <i ref={barFillRef} style={{ "--scroll-p": 0 } as React.CSSProperties} />
         </div>
       </div>
 
@@ -322,4 +363,4 @@ export function HudChrome({
       </div>
     </>
   );
-}
+});

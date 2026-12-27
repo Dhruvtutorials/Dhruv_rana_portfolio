@@ -8,7 +8,7 @@ import { soundEngine } from "@/lib/sound";
  * Software Engineering Portfolio showcase (AutoSpot Car Rental & VoteChain).
  * Displays live deployment links, architecture metrics, tech stacks, and downloadable PDF reports.
  */
-export function EngineeringSection() {
+export const EngineeringSection = React.memo(function EngineeringSection() {
   return (
     <section
       id="engineering"
@@ -66,6 +66,8 @@ export function EngineeringSection() {
                   <img
                     src={proj.image}
                     alt={proj.title}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                   />
                 </div>
@@ -140,4 +142,4 @@ export function EngineeringSection() {
       </div>
     </section>
   );
-}
+});
