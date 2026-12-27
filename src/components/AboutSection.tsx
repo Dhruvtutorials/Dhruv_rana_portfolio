@@ -91,7 +91,7 @@ export const AboutSection = React.memo(function AboutSection() {
           <div
             ref={frameRef}
             data-cursor-label={BRAND.cursorHandle}
-            className="about-fig relative w-full aspect-[4/5] border border-[#EDECF1]/90 overflow-visible"
+            className="about-fig group relative w-full aspect-[4/5] border border-[#EDECF1]/90 overflow-visible"
           >
             {/* 4 Lavender Corner Handles */}
             <span className="hd absolute -top-[4px] -left-[4px] w-[8px] h-[8px] bg-[#EDECF1] border border-[#B4A1FB] z-20" />
@@ -115,7 +115,7 @@ export const AboutSection = React.memo(function AboutSection() {
                 alt={`${BRAND.fullName} editorial portrait`}
                 loading="lazy"
                 decoding="async"
-                className="about-fig-img w-full h-full object-cover object-[center_35%] grayscale contrast-110"
+                className="about-fig-img w-full h-full object-cover object-[center_35%] grayscale contrast-110 transition-[filter,transform] duration-500 ease-out group-hover:grayscale-0 group-hover:contrast-100 group-hover:scale-[1.02]"
               />
             </div>
           </div>
