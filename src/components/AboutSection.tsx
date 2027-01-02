@@ -174,7 +174,7 @@ export const AboutSection = React.memo(function AboutSection() {
             <p className="m-0">
               Clean, maintainable code, fast-loading pages, and getting the small details right —{" "}
               <mark className="bg-[#EDECF1] text-[#0B0911] px-1.5 py-0.5 font-medium">
-                29+ commercial client launches &amp; production engineering systems.
+                30+ commercial client launches &amp; production engineering systems.
               </mark>
             </p>
           </div>

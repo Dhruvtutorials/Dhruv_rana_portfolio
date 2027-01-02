@@ -5,7 +5,7 @@ import "./globals.css";
 const SITE_URL = "https://dhruvtutorials.github.io/Dhruv_rana_portfolio/";
 const SITE_TITLE = "Dhruv Rana · WordPress & Shopify Full-Stack Developer";
 const SITE_DESCRIPTION =
-  "Portfolio of Dhruv Rana — MCA Student, WordPress & Shopify Full-Stack Developer (Python, Django, PHP, MySQL) based in Surat, Gujarat. 29+ live client websites & engineering systems.";
+  "Portfolio of Dhruv Rana — MCA Student, WordPress & Shopify Full-Stack Developer (Python, Django, PHP, MySQL) based in Surat, Gujarat. 30+ live client websites & engineering systems.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://dhruvtutorials.github.io"),

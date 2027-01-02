@@ -616,6 +616,26 @@ export const ALL_WORK_PROJECTS: ProjectItem[] = [
     "High-speed textile embroidery machine manufacturer and supplier platform for Hong Star engineered for technical specs and B2B leads.",
     {}
   ),
+  makeProject(
+    "30",
+    "collective-aec",
+    "COLLECTIVE AEC",
+    "https://collectiveaecglobal.com/",
+    "/images/work/collective-aec.jpg",
+    "CORPORATE & B2B",
+    "AEC Outsourcing & BIM Services",
+    "Enterprise Web, B2B Lead Funnel, UI/UX",
+    "Global BIM, CAD drafting, MEP engineering, structural detailing, and 3D visualization platform for Collective AEC serving architecture and construction firms across the USA, UK, Australia, Canada, and Japan.",
+    {
+      year: "2026",
+      metrics: [
+        { label: "Status", value: "LIVE", accent: true },
+        { label: "Reach", value: "20 COUNTRIES" },
+        { label: "Projects", value: "1000+" },
+        { label: "Category", value: "AEC & BIM" },
+      ],
+    }
+  ),
 ];
 
 export const PROJECTS: ProjectItem[] = ALL_WORK_PROJECTS.filter((p) => p.featured);
@@ -778,7 +798,7 @@ export const EXPERIENCE = [
   },
   {
     period: "2024 – Present",
-    org: "29+ Commercial Client Sites",
+    org: "30+ Commercial Client Sites",
     role: "Production WordPress, WooCommerce & Shopify Builds (Core Web Vitals & SEO)",
   },
   {
