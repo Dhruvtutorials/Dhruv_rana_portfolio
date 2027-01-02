@@ -66,8 +66,8 @@ export interface EngineeringProject {
   stack: string[];
   image: string;
   liveUrl?: string;
-  reportPdf: string;
-  reportLabel: string;
+  reportPdf?: string;
+  reportLabel?: string;
 }
 
 export interface EducationItem {
@@ -730,6 +730,38 @@ export const ENGINEERING_PROJECTS: EngineeringProject[] = [
     image: assetUrl("/images/engineering/votechain-logo.jpg"),
     reportPdf: assetUrl("/docs/vote-Chain-Final.pdf"),
     reportLabel: "View Project Report (PDF)",
+  },
+  {
+    id: "sunshree-greeninfra",
+    num: "03",
+    category: "FULL-STACK PHP · MYSQL",
+    title: "Sunshree Greeninfra Pvt Ltd",
+    subtitle: "Solar BoS Components & Inverter Distribution Portal",
+    summary:
+      "Full-stack solar electrical equipment & Havells-authorized inverter distribution platform based in Surat, Gujarat. Features searchable 290-product catalogues across 10 equipment families, multi-brand partner showcase, distributorship certification, and WhatsApp quotation workflows.",
+    highlights: [
+      { label: "Product Catalog", value: "290+ SKUs" },
+      { label: "Partner Brands", value: "9 Authorized" },
+    ],
+    stack: ["PHP", "MySQL", "Product Catalog", "Responsive UI", "WhatsApp Quotes"],
+    image: assetUrl("/images/engineering/sunshree-logo.jpg"),
+    liveUrl: "https://sunshreegreeninfra.com/",
+  },
+  {
+    id: "annapurna-tiffin-service",
+    num: "04",
+    category: "FULL-STACK PHP · MYSQL",
+    title: "Annapurna Tiffin Service",
+    subtitle: "Subscription Meal Portal, Weekly Menu & Live Order Invoice",
+    summary:
+      "Pure-vegetarian homestyle tiffin & subscription platform for Padra, Vadodara. Features an interactive 9-dish Kansa Thali showcase, English/Hindi/Gujarati language switcher, 6-day Regular & Jain menus, Trial/Weekly/Monthly plans, distance-aware delivery calculation, and WhatsApp invoice checkout.",
+    highlights: [
+      { label: "Multilingual UI", value: "EN · हि · ગુ" },
+      { label: "Meal Plans", value: "3 Subscriptions" },
+    ],
+    stack: ["PHP", "MySQL", "Subscription UX", "Live Invoice", "Multi-Language"],
+    image: assetUrl("/images/engineering/annapurna-logo.jpg"),
+    liveUrl: "https://annapurna-centre.vercel.app/",
   },
 ];
 

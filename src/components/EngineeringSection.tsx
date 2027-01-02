@@ -127,15 +127,17 @@ export const EngineeringSection = React.memo(function EngineeringSection() {
                   <span>LIVE WEBSITE ↗</span>
                 </a>
               )}
-              <a
-                href={proj.reportPdf}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => soundEngine.playTick(540, 0.04)}
-                className="btn--ghost text-[11px] px-4 py-2.5 inline-flex items-center gap-2"
-              >
-                <span>{proj.reportLabel} ↗</span>
-              </a>
+              {proj.reportPdf && proj.reportLabel && (
+                <a
+                  href={proj.reportPdf}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => soundEngine.playTick(540, 0.04)}
+                  className="btn--ghost text-[11px] px-4 py-2.5 inline-flex items-center gap-2"
+                >
+                  <span>{proj.reportLabel} ↗</span>
+                </a>
+              )}
             </div>
           </article>
         ))}
